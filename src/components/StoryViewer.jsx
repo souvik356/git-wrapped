@@ -9,6 +9,7 @@ import LanguagesSlide from "./slides/LanguagesSlide.jsx";
 import TopRepoSlide from "./slides/TopRepoSlide.jsx";
 import PersonalitySlide from "./slides/PersonalitySlide.jsx";
 import SummarySlide from "./slides/SummarySlide.jsx";
+import { music } from "../utils/music.js";
 
 // The order of the story. Want a new slide? Create it and add it here!
 const SLIDES = [
@@ -23,11 +24,29 @@ const SLIDES = [
 ];
 
 const SLIDE_DURATION = 7000; // milliseconds each slide stays on screen
+const MUTE_KEY = "github-wrapped-muted";
 
 export default function StoryViewer({ stats, onRestart }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const pressStartTime = useRef(0);
+  const [isMuted, setIsMuted] = useState(() => localStorage.getItem(MUTE_KEY) === "true");
+
+  // Background music plays while the story is open
+  useEffect(() => {
+    music.play();
+    return () => music.stop();
+  }, []);
+
+  useEffect(() => {
+    music.setMuted(isMuted);
+    localStorage.setItem(MUTE_KEY, String(isMuted));
+  }, [isMuted]);
+
+  const toggleMute = useCallback(() => {
+    music.unlock(); // in case the browser still blocks sound, this click allows it
+    setIsMuted((muted) => !muted);
+  }, []);
 
   const isLastSlide = currentIndex === SLIDES.length - 1;
   const CurrentSlide = SLIDES[currentIndex];
@@ -62,10 +81,11 @@ export default function StoryViewer({ stats, onRestart }) {
     function handleKeyDown(event) {
       if (event.key === "ArrowRight" || event.key === " ") goNext();
       if (event.key === "ArrowLeft") goPrevious();
+      if (event.key === "m" || event.key === "M") toggleMute();
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [goNext, goPrevious]);
+  }, [goNext, goPrevious, toggleMute]);
 
   // Tap on the left third of the screen = back, anywhere else = next
   function handleTap(event) {
@@ -108,6 +128,15 @@ export default function StoryViewer({ stats, onRestart }) {
           </div>
         ))}
       </div>
+
+      <button
+        className="sound-button"
+        onClick={toggleMute}
+        aria-label={isMuted ? "Turn music on" : "Turn music off"}
+        title={isMuted ? "Music off (M)" : "Music on (M)"}
+      >
+        {isMuted ? "🔇" : "🔊"}
+      </button>
 
       <button className="close-button" onClick={onRestart} aria-label="Close story">
         ✕

@@ -3,6 +3,7 @@ import { useWrapped } from "./hooks/useWrapped.js";
 import SearchPage from "./components/SearchPage.jsx";
 import LoadingScreen from "./components/LoadingScreen.jsx";
 import StoryViewer from "./components/StoryViewer.jsx";
+import { music } from "./utils/music.js";
 
 /**
  * The whole app has only three screens:
@@ -15,6 +16,13 @@ import StoryViewer from "./components/StoryViewer.jsx";
 export default function App() {
   const { status, stats, error, loadWrapped, reset } = useWrapped();
 
+  // Searching is a user click, the moment browsers let us enable sound.
+  // The music itself starts later, when the story opens.
+  function handleSearch(username) {
+    music.unlock();
+    loadWrapped(username);
+  }
+
   return (
     <main className="app">
       <AnimatePresence mode="wait">
@@ -25,7 +33,7 @@ export default function App() {
         )}
 
         {(status === "idle" || status === "error") && (
-          <SearchPage key="search" onSearch={loadWrapped} error={error} />
+          <SearchPage key="search" onSearch={handleSearch} error={error} />
         )}
       </AnimatePresence>
     </main>

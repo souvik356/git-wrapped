@@ -5,26 +5,106 @@ import Slide from "../ui/Slide.jsx";
 import FadeIn from "../ui/FadeIn.jsx";
 import SummaryCard from "../SummaryCard.jsx";
 
+// Phones can share image files straight into the LinkedIn app.
+// (Desktops support sharing too, but their share menus have no LinkedIn.)
+function canShareFiles() {
+  if (!window.matchMedia("(pointer: coarse)").matches) return false;
+  try {
+    const testFile = new File([""], "test.png", { type: "image/png" });
+    return Boolean(navigator.canShare && navigator.canShare({ files: [testFile] }));
+  } catch {
+    return false;
+  }
+}
+
+function buildCaption(stats) {
+  const { year, total, longestStreak, languages, personality } = stats;
+  const appUrl = window.location.origin + window.location.pathname;
+  const lines = [
+    `🎁 My GitHub Wrapped ${year} is here!`,
+    "",
+    `📊 ${total.toLocaleString()} contributions`,
+    `🔥 ${longestStreak}-day longest streak`,
+  ];
+  if (languages.length > 0) lines.push(`💻 Top language: ${languages[0].name}`);
+  lines.push(
+    `${personality.emoji} ${personality.title}`,
+    "",
+    `See your own year in code: ${appUrl}`,
+    "",
+    "#GitHubWrapped #Developers #OpenSource",
+  );
+  return lines.join("\n");
+}
+
 export default function SummarySlide({ stats, onRestart }) {
   const cardRef = useRef(null);
-  const [isDownloading, setIsDownloading] = useState(false);
+  const [busyAction, setBusyAction] = useState(null); // "download" | "share" | null
+  const [shareHint, setShareHint] = useState("");
+
+  const fileName = `github-wrapped-${stats.user.username}-${stats.year}.png`;
+
+  // Turn the card (a normal HTML element) into a PNG image
+  function createImage() {
+    return toPng(cardRef.current, { pixelRatio: 2, cacheBust: true });
+  }
+
+  function downloadImage(imageUrl) {
+    // Create a temporary link and click it to start the download
+    const link = document.createElement("a");
+    link.href = imageUrl;
+    link.download = fileName;
+    link.click();
+  }
 
   async function handleDownload() {
-    setIsDownloading(true);
+    setBusyAction("download");
     try {
-      // Turn the card (a normal HTML element) into a PNG image
-      const imageUrl = await toPng(cardRef.current, { pixelRatio: 2, cacheBust: true });
-
-      // Create a temporary link and click it to start the download
-      const link = document.createElement("a");
-      link.href = imageUrl;
-      link.download = `github-wrapped-${stats.user.username}-${stats.year}.png`;
-      link.click();
+      downloadImage(await createImage());
     } catch (error) {
       console.error("Could not create the image:", error);
       alert("Sorry, the image could not be created. Try taking a screenshot instead.");
     } finally {
-      setIsDownloading(false);
+      setBusyAction(null);
+    }
+  }
+
+  async function handleShareLinkedIn() {
+    const caption = buildCaption(stats);
+    const useNativeShare = canShareFiles();
+
+    // Open the tab right away, during the click, so popup blockers allow it
+    const linkedInTab = useNativeShare ? null : window.open("", "_blank");
+
+    setBusyAction("share");
+    setShareHint("");
+    try {
+      const imageUrl = await createImage();
+
+      if (useNativeShare) {
+        // Phone: the share sheet sends the image and caption to the LinkedIn app
+        const blob = await (await fetch(imageUrl)).blob();
+        const file = new File([blob], fileName, { type: "image/png" });
+        await navigator.share({ files: [file], title: `GitHub Wrapped ${stats.year}`, text: caption });
+        return;
+      }
+
+      // Desktop: LinkedIn cannot receive an image from a link, so we download
+      // the card, copy the caption and open the post composer with it filled in
+      downloadImage(imageUrl);
+      await navigator.clipboard?.writeText(caption).catch(() => {});
+      const shareUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`;
+      if (linkedInTab) linkedInTab.location.href = shareUrl;
+      else window.open(shareUrl, "_blank");
+
+      setShareHint("Card downloaded and caption copied. Attach the image to your LinkedIn post! 📎");
+    } catch (error) {
+      if (error.name === "AbortError") return; // user closed the share sheet
+      linkedInTab?.close();
+      console.error("Could not share to LinkedIn:", error);
+      alert("Sorry, sharing failed. Try downloading the card and posting it yourself.");
+    } finally {
+      setBusyAction(null);
     }
   }
 
@@ -43,15 +123,27 @@ export default function SummarySlide({ stats, onRestart }) {
       </motion.div>
 
       <FadeIn delay={1} className="summary-actions">
-        <motion.button
-          className="primary-button"
-          onClick={handleDownload}
-          disabled={isDownloading}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          {isDownloading ? "Creating image..." : "⬇️ Download card"}
-        </motion.button>
+        <div className="share-row">
+          <motion.button
+            className="primary-button"
+            onClick={handleDownload}
+            disabled={busyAction !== null}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            {busyAction === "download" ? "Creating..." : "⬇️ Download"}
+          </motion.button>
+          <motion.button
+            className="linkedin-button"
+            onClick={handleShareLinkedIn}
+            disabled={busyAction !== null}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            {busyAction === "share" ? "Preparing..." : "Share on LinkedIn"}
+          </motion.button>
+        </div>
+        {shareHint && <p className="share-hint">{shareHint}</p>}
         <button className="secondary-button" onClick={onRestart}>
           Try another user
         </button>
