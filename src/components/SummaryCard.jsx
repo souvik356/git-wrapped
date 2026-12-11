@@ -1,12 +1,20 @@
 import Avatar from "./ui/Avatar.jsx";
+import { CARD_THEMES } from "../utils/cardThemes.js";
 
 /**
  * The shareable card. It is a normal component, but we pass a "ref"
  * so the SummarySlide can turn this exact element into a PNG image.
  * (Since React 19, "ref" can be received like any other prop.)
  */
-export default function SummaryCard({ stats, ref }) {
+export default function SummaryCard({ stats, theme = CARD_THEMES[0], ref }) {
   const { user, year, total, longestStreak, activeDays, busiestMonth, languages, personality } = stats;
+
+  const cardStyle = {
+    background: theme.background,
+    color: theme.text,
+    "--card-panel": theme.panel,
+    "--card-personality": theme.personality,
+  };
 
   const statItems = [
     { label: "Contributions", value: total.toLocaleString() },
@@ -16,7 +24,7 @@ export default function SummaryCard({ stats, ref }) {
   ];
 
   return (
-    <div className="summary-card" ref={ref}>
+    <div className="summary-card" ref={ref} style={cardStyle}>
       <div className="summary-header">
         <Avatar url={user.avatarUrl} name={user.name} size={56} />
         <div>
