@@ -2,6 +2,12 @@
 
 Your year on GitHub, told as an animated story. Like Spotify Wrapped, but for developers.
 
+**[▶️ Try it live](https://souvik356.github.io/git-wrapped/)**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Good first issues](https://img.shields.io/github/issues/souvik356/git-wrapped/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/souvik356/git-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+
 Type any GitHub username and watch your year unfold: total contributions, busiest month, longest streak, top languages, your star repo and your developer personality. At the end you get a shareable card you can download as an image.
 
 > 💡 Type `demo` as the username to try it without using the GitHub API.
@@ -18,6 +24,8 @@ Type any GitHub username and watch your year unfold: total contributions, busies
 - 📊 Animated monthly bar chart and language bars
 - 🎉 Personality reveal with confetti
 - 🖼️ Download your summary card as a PNG
+- 🔗 Share your card to LinkedIn (on phones)
+- 🎵 Background music with a mute button
 - ⌨️ Keyboard support (← → and Space)
 - 🧪 Demo mode with sample data
 
@@ -39,8 +47,8 @@ No backend, no database, no API keys. Everything runs in the browser.
 You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
-git clone https://github.com/<your-username>/github-wrapped.git
-cd github-wrapped
+git clone https://github.com/souvik356/git-wrapped.git
+cd git-wrapped
 npm install
 npm run dev
 ```
@@ -60,6 +68,7 @@ src/
 │   └── useCountUp.js        # animates a number from 0 to a target
 ├── utils/
 │   ├── stats.js             # pure functions that calculate the stats
+│   ├── music.js             # background music
 │   └── languageColors.js    # GitHub's colour for each language
 ├── components/
 │   ├── SearchPage.jsx       # screen 1: enter a username
@@ -95,18 +104,17 @@ This repo includes a workflow at `.github/workflows/deploy.yml`.
 
 1. Push the project to GitHub.
 2. Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. Push to `main`. Your site will be live at `https://<your-username>.github.io/github-wrapped/`.
+3. Push to `main`. Your site will be live at `https://<your-username>.github.io/<repo-name>/`.
 
 ## 🤝 Contributing
 
-Contributions are very welcome, especially from first timers! Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started. Some ideas:
+Contributions are very welcome, especially from first timers! 💜
 
-- 🎭 Add a new developer personality in `getPersonality()`
-- 🖼️ Add a new slide (for example "followers gained" or "most used commit word")
-- 🎨 Add new colour themes for the summary card
-- 📅 Let users pick a previous year
-- 🔗 Add a "Share on LinkedIn / X" button
-- 🌙 Add sound effects or background music (with a mute button!)
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md) to set up the project.
+2. Pick an issue labelled [`good first issue`](https://github.com/souvik356/git-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/souvik356/git-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) and comment that you'd like to work on it.
+3. Have an idea or found a bug? [Open an issue](https://github.com/souvik356/git-wrapped/issues/new/choose).
+
+Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## 📄 License
 
