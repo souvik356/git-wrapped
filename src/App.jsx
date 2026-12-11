@@ -1,4 +1,4 @@
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { useWrapped } from "./hooks/useWrapped.js";
 import SearchPage from "./components/SearchPage.jsx";
 import LoadingScreen from "./components/LoadingScreen.jsx";
@@ -24,18 +24,20 @@ export default function App() {
   }
 
   return (
-    <main className="app">
-      <AnimatePresence mode="wait">
-        {status === "loading" && <LoadingScreen key="loading" />}
+    <MotionConfig reducedMotion="user">
+      <main className="app">
+        <AnimatePresence mode="wait">
+          {status === "loading" && <LoadingScreen key="loading" />}
 
-        {status === "ready" && (
-          <StoryViewer key="story" stats={stats} onRestart={reset} />
-        )}
+          {status === "ready" && (
+            <StoryViewer key="story" stats={stats} onRestart={reset} />
+          )}
 
-        {(status === "idle" || status === "error") && (
-          <SearchPage key="search" onSearch={handleSearch} error={error} />
-        )}
-      </AnimatePresence>
-    </main>
+          {(status === "idle" || status === "error") && (
+            <SearchPage key="search" onSearch={handleSearch} error={error} />
+          )}
+        </AnimatePresence>
+      </main>
+    </MotionConfig>
   );
 }

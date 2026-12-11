@@ -406,7 +406,7 @@
 .summary-stat {
   padding: 12px;
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--card-panel, rgba(0, 0, 0, 0.25));
 }
 
 .summary-stat-value {
@@ -432,7 +432,7 @@
   gap: 6px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--card-panel, rgba(0, 0, 0, 0.25));
   font-size: 0.8rem;
 }
 
@@ -446,7 +446,7 @@
   margin-top: 14px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--card-personality, rgba(255, 255, 255, 0.2));
   font-weight: 700;
 }
 
@@ -464,6 +464,31 @@
   gap: 10px;
 }
 
+.theme-picker {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.theme-dot {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.theme-dot.active {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+.theme-dot:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
 .share-row {
   display: flex;
   flex-wrap: wrap;
@@ -475,17 +500,26 @@
   padding: 12px 18px;
 }
 
-.linkedin-button {
+.linkedin-button,
+.x-button {
   padding: 12px 18px;
   border: none;
   border-radius: 999px;
-  background: #0a66c2;
   color: white;
   font-weight: 700;
   font-size: 1rem;
 }
 
-.linkedin-button:disabled {
+.linkedin-button {
+  background: #0a66c2;
+}
+
+.x-button {
+  background: #000;
+}
+
+.linkedin-button:disabled,
+.x-button:disabled {
   opacity: 0.6;
   cursor: wait;
 }
@@ -494,4 +528,17 @@
   max-width: 280px;
   font-size: 0.85rem;
   color: var(--text-soft);
+}
+
+/* Keep the progress bars animating (they drive the story), but remove the
+   decorative motion that can make people uncomfortable. */
+@media (prefers-reduced-motion: reduce) {
+  .slide-hint {
+    animation: none;
+  }
+
+  .heatmap-cell {
+    animation: none;
+    opacity: 1;
+  }
 }

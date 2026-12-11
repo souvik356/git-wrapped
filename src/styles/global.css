@@ -206,3 +206,10 @@ button {
     flex-direction: column;
   }
 }
+
+/* Decorative floating blobs are the main source of motion on this screen. */
+@media (prefers-reduced-motion: reduce) {
+  .blob {
+    animation: none;
+  }
+}

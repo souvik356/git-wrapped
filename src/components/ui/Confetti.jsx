@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 const COLORS = ["#ff4d6d", "#ffd23f", "#3ee6a1", "#4cc9f0", "#b388ff", "#ff9f1c"];
 const PIECE_COUNT = 40;
@@ -15,6 +15,9 @@ const pieces = Array.from({ length: PIECE_COUNT }, (_, index) => ({
 }));
 
 export default function Confetti() {
+  const reducedMotion = useReducedMotion();
+  if (reducedMotion) return null;
+
   return (
     <div className="confetti" aria-hidden="true">
       {pieces.map((piece) => (

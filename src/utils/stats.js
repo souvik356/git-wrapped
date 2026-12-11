@@ -111,6 +111,9 @@ export function getPersonality({ total, longestStreak, languages, favoriteWeekda
   if (longestStreak >= 30) {
     return { emoji: "🔥", title: "The Unstoppable Streaker", description: "A month or more without missing a day. Pure discipline." };
   }
+  if (activeDays >= 200) {
+    return { emoji: "🏃", title: "The Marathoner", description: "Over 200 active days. You showed up again and again." };
+  }
   if (languages.length >= 5) {
     return { emoji: "🌍", title: "The Polyglot Explorer", description: "Five or more languages. You collect them like stickers." };
   }

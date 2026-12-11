@@ -4,6 +4,12 @@ export function useCountUp(target, duration = 1800, delay = 300) {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      setValue(target);
+      return;
+    }
+
     let frameId;
     let startTime;
 
